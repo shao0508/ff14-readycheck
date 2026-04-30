@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FF14 Ready Check</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<h1>FF14 Ready Check</h1>
+
+<button onclick="toggle('MT')">MT</button>
+<button onclick="toggle('ST')">ST</button>
+<button onclick="toggle('H1')">H1</button>
+<button onclick="toggle('H2')">H2</button>
+
+<pre id="out"></pre>
+
+<script>
+
+const supabaseUrl = "你的URL";
+const supabaseKey = "你的anon key";
+
+const client = supabase.createClient(supabaseUrl, supabaseKey);
+
+const room = "ff14";
+
+async function toggle(role) {
+
+  let { data } = await client
+    .from("readycheck")
+    .select("*")
+    .eq("room", room)
+    .eq("role", role)
+    .maybeSingle();
+
+  await client
+    .from("readycheck")
+    .upsert({
+      room,
+      role,
+      ready: !(data?.ready || false)
+    });
+
+  load();
+}
+
+async function load() {
+
+  let { data } = await client
+    .from("readycheck")
+    .select("*")
+    .eq("room", room);
+
+  document.getElementById("out").innerText =
+    JSON.stringify(data, null, 2);
+}
+
+setInterval(load, 1000);
+load();
+
+</script>
+
+</body>
+</html>
